@@ -1,7 +1,8 @@
+import os
+
 from fastmcp import FastMCP
 from fastmcp.server.dependencies import get_http_headers
 from fastmcp.dependencies import Depends
-from fastmcp.server.auth import AccessToken
 from fastmcp.utilities.logging import get_logger
 
 from src.application.search_model import (
@@ -217,5 +218,17 @@ def read_config(
     return config_response
 
 
+def main() -> None:
+    """Start MCP server with transport configurable via environment variables."""
+    transport = os.getenv("MCP_TRANSPORT", "stdio")
+    port = int(os.getenv("MCP_PORT", "8000"))
+
+    if transport in {"http", "streamable-http", "sse"}:
+        mcp.run(transport=transport, port=port)
+        return
+
+    mcp.run(transport=transport)
+
+
 if __name__ == "__main__":
-    mcp.run(transport="http", port=8000)
+    main()
